@@ -36,6 +36,29 @@ export const createBookSet = async (req, res) => {
 };
 
 // Get All Book Sets (with optional filters)
+// export const getBookSets = async (req, res) => {
+//   try {
+//     const filters = {};
+//     const { board_id, medium_id, class_id, year_id } = req.query;
+
+//     if (board_id) filters.board_id = board_id;
+//     if (medium_id) filters.medium_id = medium_id;
+//     if (class_id) filters.class_id = class_id;
+//     if (year_id) filters.year_id = year_id;
+
+//     const bookSets = await BookSet.find(filters)
+//       .populate("board_id")
+//       .populate("medium_id")
+//       .populate("class_id")
+//       .populate("year_id");
+
+//     res.status(200).json(bookSets);
+
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({ message: "Server Error", error });
+//   }
+// };
 export const getBookSets = async (req, res) => {
   try {
     const filters = {};
@@ -52,13 +75,28 @@ export const getBookSets = async (req, res) => {
       .populate("class_id")
       .populate("year_id");
 
-    res.status(200).json(bookSets);
+    
+    const result = [];
+
+    for (const set of bookSets) {
+      const items = await BookSetItem.find({ book_set_id: set._id })
+        .populate("book_id"); 
+
+      result.push({
+        ...set.toObject(),
+        books: items  
+      });
+    }
+
+    res.status(200).json(result);
 
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server Error", error });
   }
 };
+
+
 
 // Update Book Set
 export const updateBookSet = async (req, res) => {
